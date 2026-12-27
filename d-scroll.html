@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chris Angelle Floral — D, The Scroll</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  :root { --bar: 3.5rem; }
+  .top {
+    position: sticky; top: 0; z-index: 2; height: var(--bar);
+    display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    padding: 0 clamp(1rem, 3vw, 2.5rem); background: var(--white);
+  }
+
+  /* Each feeling is a tall chapter. Its stage pins while you scroll through
+     the three sizes, then the next color pushes it away. */
+  .chapter { height: 300svh; background: var(--bg); color: var(--fg); }
+  .chapter[data-color="yellow"] { --bg: var(--yellow); --fg: var(--blue); }
+  .chapter[data-color="red"] { --bg: var(--red); --fg: var(--white); }
+  .chapter[data-color="blue"] { --bg: var(--blue); --fg: var(--white); }
+  .chapter ::selection { background: var(--fg); color: var(--bg); }
+
+  .stage {
+    position: sticky; top: var(--bar); height: calc(100svh - var(--bar));
+    overflow: hidden; padding: clamp(1.25rem, 4vw, 3.5rem);
+  }
+  .copy { position: relative; z-index: 1; max-width: 26rem; }
+  .copy h2 { font-size: clamp(2.6rem, 7vw, 6rem); line-height: 1; letter-spacing: -0.03em; margin-bottom: clamp(1rem, 3vw, 2rem); }
+
+  .row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.9rem; }
+  .row button {
+    min-height: 2.75rem; min-width: 3.5rem; padding: 0 1rem;
+    border: 2px solid var(--fg); border-radius: 999px;
+    transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+  }
+  .row button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+  .add {
+    margin-top: 0.5rem; min-height: 3.25rem; padding: 0 1.75rem; border-radius: 999px;
+    background: var(--white); color: var(--blue); font-size: 1.1rem;
+  }
+  .hint { margin-top: 1.5rem; font-size: 0.95rem; }
+  .chapter:not([data-size="S"]) .hint { visibility: hidden; }
+
+  .stage .art {
+    position: absolute; right: clamp(1rem, 6vw, 6rem); bottom: 0;
+    width: auto; height: min(74%, 50vw);
+  }
+  .vase { transition: transform 0.7s var(--ease); }
+
+  .fine { padding: 1.25rem clamp(1rem, 3vw, 2.5rem); font-size: 0.85rem; }
+
+  @media (max-width: 760px) {
+    .stage .art { height: min(44%, 80vw); right: 50%; transform: translateX(50%); }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="wordmark" href="index.html"><span class="a">Chris Angelle</span> <span class="b">Floral</span></a>
+  <span class="bag">Bag (<span data-bag-count>0</span>)</span>
+</header>
+
+<main id="chapters"></main>
+
+<p class="fine">Mockup: prices are placeholders, and the drawings stand in for photographs. A side project of <a href="https://www.chrisangelle.com">Chris Angelle Design</a>.</p>
+
+<script src="shared.js"></script>
+<script>
+  const VASE = { S: 0.62, M: 1.12, L: 1.9 };
+  const main = document.getElementById("chapters");
+
+  main.innerHTML = OCCASIONS.map((o, i) => `
+    <section class="chapter" data-color="${o.color}" data-occ="${o.id}" style="--line: var(--blue)">
+      <div class="stage">
+        <div class="copy">
+          <h2>${o.name}</h2>
+          <div class="row sizes" role="group" aria-label="Size">
+            ${SIZES.map((s) => `<button type="button" data-size="${s.id}" aria-pressed="false">${s.name}</button>`).join("")}
+          </div>
+          <div class="row prices" role="group" aria-label="Budget"></div>
+          <button type="button" class="add" hidden></button>
+          ${i === 0 ? '<p class="hint">Keep scrolling to see it grow.</p>' : ""}
+        </div>
+        <svg class="art" viewBox="0 0 250 250" aria-hidden="true">
+          <g fill="#fff" stroke="var(--line)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+            <g transform="translate(58 250)">
+              <path d="M-24 0C-22-30-13-44-8-51a14 14 0 1 1 16 0C13-44 22-30 24 0Z"/>
+              <path d="M-6-59q6 6 12 0" fill="none"/>
+              <circle cx="-5" cy="-66" r="0.6"/><circle cx="5" cy="-66" r="0.6"/>
+            </g>
+            <path class="vase" d="M-22 0C-42-28-44-60-19-79L-27-92H27L19-79C44-60 42-28 22 0Z"/>
+          </g>
+        </svg>
+      </div>
+    </section>`).join("");
+
+  const chapters = [...main.querySelectorAll(".chapter")];
+  const barHeight = () => document.querySelector(".top").offsetHeight;
+  const range = (ch) => ch.offsetHeight - ch.querySelector(".stage").offsetHeight;
+
+  function setSize(ch, id) {
+    if (ch.dataset.size === id) return;
+    ch.dataset.size = id;
+    const s = VASE[id];
+    ch.querySelector(".vase").style.transform = `translate(${76 + 43 * s}px, 250px) scale(${s})`;
+    ch.querySelectorAll(".sizes button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.size === id)));
+    const name = `${size(id).name} ${occasion(ch.dataset.occ).name}`;
+    ch.querySelector(".prices").innerHTML = PRICES[id].map((p, t) =>
+      `<button type="button" aria-pressed="false" data-tier="${t}" aria-label="${name}, $${p}">$${p}</button>`).join("");
+    ch.querySelector(".add").hidden = true;
+  }
+
+  function onScroll() {
+    for (const ch of chapters) {
+      const p = Math.min(1, Math.max(0, (barHeight() - ch.getBoundingClientRect().top) / range(ch)));
+      setSize(ch, p < 0.34 ? "S" : p < 0.67 ? "M" : "L");
+    }
+  }
+  let ticking = false;
+  addEventListener("scroll", () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => { onScroll(); ticking = false; });
+  }, { passive: true });
+  addEventListener("resize", onScroll);
+  onScroll();
+
+  main.addEventListener("click", (e) => {
+    const ch = e.target.closest(".chapter");
+    if (!ch) return;
+
+    const sizeBtn = e.target.closest(".sizes button");
+    if (sizeBtn) {
+      const at = { S: 0.1, M: 0.5, L: 0.9 }[sizeBtn.dataset.size];
+      const top = ch.getBoundingClientRect().top + scrollY - barHeight() + range(ch) * at;
+      const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      scrollTo({ top, behavior: calm ? "auto" : "smooth" });
+      return;
+    }
+
+    const priceBtn = e.target.closest(".prices button");
+    if (priceBtn) {
+      ch.querySelectorAll(".prices button").forEach((b) => b.setAttribute("aria-pressed", String(b === priceBtn)));
+      const add = ch.querySelector(".add");
+      add.textContent = `Add to bag, $${price(ch.dataset.size, +priceBtn.dataset.tier)}`;
+      add.hidden = false;
+      return;
+    }
+
+    const add = e.target.closest(".add");
+    if (add) { addToBag(); add.textContent = "Added to bag"; }
+  });
+</script>
+</body>
+</html>

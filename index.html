@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chris Angelle Floral — three directions</title>
+<title>Chris Angelle Floral — four directions</title>
 <link rel="stylesheet" href="shared.css">
 <style>
   body { padding: clamp(1.25rem, 4vw, 3.5rem); }
   h1 { font-size: clamp(1.7rem, 3.6vw, 3rem); line-height: 1.12; max-width: 22ch; margin: clamp(2rem, 6vw, 4rem) 0; }
-  .picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1rem, 2.5vw, 2rem); }
+  .picks { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(1rem, 2.5vw, 2rem); }
   .pick {
     display: flex; flex-direction: column; justify-content: space-between; gap: 3rem;
     aspect-ratio: 4 / 5; padding: clamp(1rem, 2.5vw, 2rem); text-decoration: none;
@@ -18,17 +18,19 @@
   .pick:nth-child(1) { --bg: var(--yellow); --fg: var(--blue); }
   .pick:nth-child(2) { --bg: var(--red); --fg: var(--white); }
   .pick:nth-child(3) { --bg: var(--blue); --fg: var(--white); }
+  .pick:nth-child(4) { --bg: var(--white); --fg: var(--blue); outline: 2px solid var(--blue); outline-offset: -2px; }
   .pick .letter { font-size: clamp(4rem, 10vw, 6rem); line-height: 0.8; }
   .pick h2 { font-size: clamp(1.3rem, 2.4vw, 2rem); margin-bottom: 0.5rem; }
   .pick p { max-width: 30ch; }
   .pick:hover h2 { text-decoration: underline; text-underline-offset: 0.2em; }
   .fine { margin-top: 2rem; font-size: 0.9rem; max-width: 60ch; }
-  @media (max-width: 760px) { .picks { grid-template-columns: 1fr; } .pick { aspect-ratio: auto; } }
+  @media (max-width: 1000px) { .picks { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .picks { grid-template-columns: 1fr; } .pick { aspect-ratio: auto; } }
 </style>
 </head>
 <body>
   <span class="wordmark"><span class="a">Chris Angelle</span> <span class="b">Floral</span></span>
-  <h1>Three ways the shop could work. Open each one and try ordering.</h1>
+  <h1>Four ways the shop could work. Open each one and try ordering.</h1>
   <div class="picks">
     <a class="pick" href="a-chart.html">
       <span class="letter">A</span>
@@ -41,6 +43,10 @@
     <a class="pick" href="c-doors.html">
       <span class="letter">C</span>
       <span><h2>Three Doors</h2><p>Three walls of color. Open one to see its sizes side by side.</p></span>
+    </a>
+    <a class="pick" href="d-scroll.html">
+      <span class="letter">D</span>
+      <span><h2>The Scroll</h2><p>Scroll down and the arrangement grows from small to large while the page moves through the three colors.</p></span>
     </a>
   </div>
   <p class="fine">Prices are placeholders, and the drawings stand in for the photographs to come.</p>
