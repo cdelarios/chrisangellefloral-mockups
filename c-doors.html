@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chris Angelle Floral — C, Three Doors</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  body { height: 100svh; display: flex; flex-direction: column; }
+  .top {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+    padding: 1.1rem clamp(1rem, 3vw, 2.5rem);
+  }
+
+  /* Three color fields fill the window. Opening one makes room for its sizes. */
+  .doors { flex: 1; display: flex; min-height: 0; }
+  .door {
+    flex: 1 1 0; min-width: 0; position: relative; overflow: hidden;
+    display: flex; flex-direction: column;
+    background: var(--bg); color: var(--fg);
+    transition: flex-grow 0.6s var(--ease);
+  }
+  .door[data-color="yellow"] { --bg: var(--yellow); --fg: var(--blue); }
+  .door[data-color="red"] { --bg: var(--red); --fg: var(--white); }
+  .door[data-color="blue"] { --bg: var(--blue); --fg: var(--white); }
+  .door ::selection { background: var(--fg); color: var(--bg); }
+
+  .door-head {
+    display: block; width: 100%; text-align: left;
+    padding: clamp(1rem, 2.5vw, 2rem) clamp(1rem, 2.5vw, 2rem) 0;
+  }
+  .door-head h2 { font-size: clamp(1.6rem, 3.4vw, 3.25rem); line-height: 1.05; letter-spacing: -0.02em; }
+  .door-head p { margin-top: 0.5rem; font-size: 1rem; }
+
+  .teaser { margin-top: auto; padding: 0 12%; }
+  .sizes { display: none; }
+
+  .doors.has-open .door { flex-grow: 0.16; }
+  .doors.has-open .door.is-open { flex-grow: 1; }
+  .doors.has-open .door:not(.is-open) .door-head { height: 100%; padding: 1.25rem 0; }
+  .doors.has-open .door:not(.is-open) h2 {
+    writing-mode: vertical-rl; white-space: nowrap; margin: 0 auto;
+    font-size: clamp(1.2rem, 2vw, 1.75rem);
+  }
+  .doors.has-open .door:not(.is-open) .door-head p,
+  .doors.has-open .door:not(.is-open) .teaser,
+  .door.is-open .teaser { display: none; }
+
+  .door.is-open .sizes {
+    flex: 1; min-height: 0; display: grid; grid-auto-flow: column;
+    grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr auto auto;
+    column-gap: clamp(1rem, 3vw, 3rem); row-gap: 0.6rem;
+    width: 100%; max-width: 95svh;
+    padding: 1rem clamp(1rem, 2.5vw, 2rem) clamp(1rem, 2.5vw, 2rem);
+    animation: arrive 0.6s var(--ease) both;
+  }
+  @keyframes arrive { from { opacity: 0; clip-path: inset(100% 0 0 0); } to { opacity: 1; clip-path: inset(0); } }
+
+  .size { display: contents; }
+  .size .art { align-self: end; }
+  .size[data-size="S"] .art { width: 52%; }
+  .size[data-size="M"] .art { width: 72%; }
+  .size h3 { font-size: clamp(1rem, 1.6vw, 1.3rem); }
+  .prices { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .prices button {
+    min-width: 3.5rem; min-height: 2.75rem; padding: 0 0.7rem;
+    border: 2px solid var(--fg); border-radius: 999px;
+    transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+  }
+  .prices button:hover, .prices button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+
+  .confirm {
+    display: none; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: 0.9rem clamp(1rem, 2.5vw, 2rem); background: var(--white); color: var(--blue);
+  }
+  .door.is-open .confirm.is-on { display: flex; }
+  .confirm button { min-height: 3rem; padding: 0 1.5rem; border-radius: 999px; background: var(--blue); color: var(--white); white-space: nowrap; }
+
+  .fine { padding: 0.6rem clamp(1rem, 3vw, 2.5rem); font-size: 0.85rem; }
+
+  @media (max-width: 760px) {
+    body { height: auto; min-height: 100svh; }
+    .doors { flex-direction: column; }
+    .door { flex: none; min-height: 26svh; }
+    .teaser { display: none; }
+    .door-head { padding-bottom: 1rem; }
+    .doors.has-open .door:not(.is-open) { min-height: 0; }
+    .doors.has-open .door:not(.is-open) .door-head { height: auto; padding: 1rem; }
+    .doors.has-open .door:not(.is-open) h2 { writing-mode: horizontal-tb; margin: 0; }
+    .door.is-open .sizes { display: flex; flex-direction: column; max-width: none; }
+    .size { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 1.5rem; }
+    .size .art { align-self: flex-start; max-width: 16rem; }
+    .size[data-size="S"] .art { max-width: 8.3rem; }
+    .size[data-size="M"] .art { max-width: 11.5rem; }
+    .confirm { flex-direction: column; align-items: stretch; text-align: center; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="wordmark" href="index.html"><span class="a">Chris Angelle</span> <span class="b">Floral</span></a>
+  <span class="bag">Bag (<span data-bag-count>0</span>)</span>
+</header>
+
+<main class="doors" id="doors"></main>
+
+<p class="fine">Mockup: prices are placeholders, and the drawings stand in for photographs. A side project of <a href="https://www.chrisangelle.com">Chris Angelle Design</a>.</p>
+
+<script src="shared.js"></script>
+<script>
+  const doors = document.getElementById("doors");
+  doors.innerHTML = OCCASIONS.map((o) => `
+    <section class="door" data-color="${o.color}" data-occ="${o.id}" style="--line: var(--blue)">
+      <button type="button" class="door-head" aria-expanded="false">
+        <h2>${o.name}</h2>
+        <p>Small, medium or large, from $${PRICES.S[0]}</p>
+      </button>
+      <div class="teaser">${art("L")}</div>
+      <div class="sizes">
+        ${SIZES.map((s) => `
+          <div class="size" data-size="${s.id}">
+            ${art(s.id)}
+            <h3>${s.name}</h3>
+            <div class="prices">${PRICES[s.id].map((p, t) =>
+              `<button type="button" aria-pressed="false" data-size="${s.id}" data-tier="${t}" aria-label="${s.name} ${o.name}, $${p}">$${p}</button>`).join("")}</div>
+          </div>`).join("")}
+      </div>
+      <div class="confirm" aria-live="polite">
+        <p></p>
+        <button type="button" class="add">Add to bag</button>
+      </div>
+    </section>`).join("");
+
+  doors.addEventListener("click", (e) => {
+    const door = e.target.closest(".door");
+    if (!door) return;
+
+    if (e.target.closest(".door-head")) {
+      const opening = !door.classList.contains("is-open");
+      doors.querySelectorAll(".door").forEach((d) => {
+        d.classList.toggle("is-open", opening && d === door);
+        d.querySelector(".door-head").setAttribute("aria-expanded", String(opening && d === door));
+      });
+      doors.classList.toggle("has-open", opening);
+      return;
+    }
+
+    const priceBtn = e.target.closest(".prices button");
+    if (priceBtn) {
+      door.querySelectorAll('[aria-pressed="true"]').forEach((x) => x.setAttribute("aria-pressed", "false"));
+      priceBtn.setAttribute("aria-pressed", "true");
+      const { size: sz, tier } = priceBtn.dataset;
+      const confirm = door.querySelector(".confirm");
+      confirm.querySelector("p").textContent =
+        `${size(sz).name} ${occasion(door.dataset.occ).name.toLowerCase()} arrangement, $${price(sz, +tier)}`;
+      confirm.querySelector(".add").textContent = "Add to bag";
+      confirm.classList.add("is-on");
+      return;
+    }
+
+    const add = e.target.closest(".add");
+    if (add) { addToBag(); add.textContent = "Added to bag"; }
+  });
+</script>
+</body>
+</html>

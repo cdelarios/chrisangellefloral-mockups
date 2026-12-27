@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chris Angelle Floral — A, The Chart</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .top {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+    padding: 1.5rem clamp(1rem, 4vw, 3.5rem);
+  }
+  main { padding: 0 clamp(1rem, 4vw, 3.5rem) 9rem; max-width: 78rem; margin: 0 auto; }
+
+  .lede {
+    font-size: clamp(1.7rem, 3.6vw, 3rem);
+    line-height: 1.12;
+    max-width: 21ch;
+    margin: clamp(1.5rem, 5vw, 4rem) 0 clamp(2rem, 5vw, 4rem);
+  }
+
+  /* The chart: feelings across, sizes down, just as Chris drew it. */
+  .chart {
+    display: grid;
+    grid-template-columns: minmax(2.5rem, auto) repeat(3, 1fr);
+    column-gap: clamp(0.75rem, 3vw, 3rem);
+    row-gap: clamp(2rem, 5vw, 4rem);
+    align-items: end;
+  }
+  .col-head {
+    font-size: clamp(0.95rem, 1.8vw, 1.4rem);
+    text-align: center;
+    align-self: start;
+  }
+  .row-head { line-height: 0.8; align-self: center; }
+  .row-head[data-size="S"] { font-size: clamp(2rem, 5vw, 3.5rem); }
+  .row-head[data-size="M"] { font-size: clamp(3rem, 8vw, 6rem); }
+  .row-head[data-size="L"] { font-size: clamp(4rem, 11vw, 6rem); }
+
+  .cell { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
+  .tile { background: var(--tile); padding: 8% 8% 0; }
+  .cell[data-size="S"] .tile { width: 52%; }
+  .cell[data-size="M"] .tile { width: 72%; }
+  .cell[data-size="L"] .tile { width: 100%; }
+  .cell[data-color="yellow"] { --tile: var(--yellow); }
+  .cell[data-color="red"] { --tile: var(--red); }
+  .cell[data-color="blue"] { --tile: var(--blue); }
+
+  .prices { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; }
+  .prices button {
+    min-width: 3.6rem; min-height: 2.75rem; padding: 0 0.7rem;
+    border: 2px solid var(--blue); border-radius: 999px;
+    transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+  }
+  .prices button:hover { background: var(--yellow); }
+  .prices button[aria-pressed="true"] { background: var(--blue); color: var(--white); }
+
+  .choice {
+    position: fixed; inset: auto 0 0 0;
+    display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    padding: 1rem clamp(1rem, 4vw, 3.5rem);
+    background: var(--yellow);
+    transform: translateY(100%);
+    transition: transform 0.45s var(--ease);
+  }
+  .choice.is-open { transform: none; }
+  .choice p { font-size: clamp(1rem, 2vw, 1.35rem); }
+  .choice button {
+    min-height: 3rem; padding: 0 1.5rem; border-radius: 999px;
+    background: var(--blue); color: var(--white); white-space: nowrap;
+  }
+  .choice button:hover { background: var(--red); }
+
+  .notes { margin-top: clamp(3rem, 8vw, 6rem); max-width: 60ch; display: grid; gap: 0.75rem; }
+  .notes .small { font-size: 0.9rem; }
+
+  @media (max-width: 640px) {
+    .chart { grid-template-columns: repeat(3, 1fr); row-gap: 1.25rem; }
+    .chart > .corner { display: none; }
+    .row-head { grid-column: 1 / -1; margin-top: 1rem; }
+    .cell[data-size="S"] .tile { width: 64%; }
+    .cell[data-size="M"] .tile { width: 82%; }
+    .prices { flex-direction: column; align-items: stretch; width: 100%; }
+    .choice { flex-direction: column; align-items: stretch; text-align: center; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="wordmark" href="index.html"><span class="a">Chris Angelle</span> <span class="b">Floral</span></a>
+  <span class="bag">Bag (<span data-bag-count>0</span>)</span>
+</header>
+
+<main>
+  <h1 class="lede">Choose a feeling, a size and a budget. Chris does the rest.</h1>
+
+  <div class="chart" id="chart"></div>
+
+  <div class="notes">
+    <p>Every arrangement is designed by Chris with what looks best that week, in the color of the feeling you picked.</p>
+    <p class="small">Mockup: prices are placeholders, and the drawings stand in for photographs. A side project of <a href="https://www.chrisangelle.com">Chris Angelle Design</a>.</p>
+  </div>
+</main>
+
+<div class="choice" id="choice" aria-live="polite">
+  <p id="choice-text"></p>
+  <button type="button" id="choice-add">Add to bag</button>
+</div>
+
+<script src="shared.js"></script>
+<script>
+  const chart = document.getElementById("chart");
+  let html = '<span class="corner"></span>' +
+    OCCASIONS.map((o) => `<h2 class="col-head">${o.name}</h2>`).join("");
+  for (const s of SIZES) {
+    html += `<h3 class="row-head" data-size="${s.id}"><span aria-hidden="true">${s.id}</span><span class="visually-hidden">${s.name}</span></h3>`;
+    for (const o of OCCASIONS) {
+      html += `<div class="cell" data-size="${s.id}" data-color="${o.color}">
+        <div class="tile">${art(s.id)}</div>
+        <div class="prices">${PRICES[s.id].map((p, t) =>
+          `<button type="button" aria-pressed="false" data-occ="${o.id}" data-size="${s.id}" data-tier="${t}" aria-label="${s.name} ${o.name}, $${p}">$${p}</button>`).join("")}</div>
+      </div>`;
+    }
+  }
+  chart.innerHTML = html;
+
+  const bar = document.getElementById("choice");
+  const text = document.getElementById("choice-text");
+  const add = document.getElementById("choice-add");
+
+  chart.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    chart.querySelectorAll('[aria-pressed="true"]').forEach((x) => x.setAttribute("aria-pressed", "false"));
+    b.setAttribute("aria-pressed", "true");
+    const { occ, size: sz, tier } = b.dataset;
+    text.textContent = `${size(sz).name} ${occasion(occ).name.toLowerCase()} arrangement, $${price(sz, +tier)}`;
+    add.textContent = "Add to bag";
+    bar.classList.add("is-open");
+  });
+  add.addEventListener("click", () => { addToBag(); add.textContent = "Added to bag"; });
+</script>
+</body>
+</html>
